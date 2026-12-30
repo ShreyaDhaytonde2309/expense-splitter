@@ -11,4 +11,4 @@
 | A07 Authentication Failures | No default user, rate limiting, token expiry and rotation | Email verification, breached password check, cleanup of expired tokens (phase 7), real client IP behind a proxy (phase 8) |
 | A08 Software or Data Integrity Failures | Versioned migrations, idempotent expense creation, optimistic locking | Idempotent creation checks |
 | A09 Security Logging and Alerting Failures | Unhandled errors logged server side | Audit log and alerts (phase 7) |
-| A10 Mishandling of Exceptional Conditions | Central handler returns generic errors | Failure tests (phase 6) |
+| A10 Mishandling of Exceptional Conditions | Central handler returns generic errors | Failure and concurrency tests added |
