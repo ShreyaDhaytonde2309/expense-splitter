@@ -1,13 +1,10 @@
 package dev.expensesplitter.auth;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
+import dev.expensesplitter.common.Sha256;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Base64;
-import java.util.HexFormat;
 import java.util.UUID;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -48,17 +45,8 @@ public class TokenService {
         byte[] bytes = new byte[REFRESH_TOKEN_BYTES];
         random.nextBytes(bytes);
         String refreshToken = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-        refreshTokens.save(new RefreshToken(userId, hash(refreshToken), now.plus(properties.refreshTtl())));
+        refreshTokens.save(new RefreshToken(userId, Sha256.hex(refreshToken), now.plus(properties.refreshTtl())));
 
         return new TokenResponse(accessToken, refreshToken, "Bearer", properties.accessTtl().toSeconds());
-    }
-
-    String hash(String token) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            return HexFormat.of().formatHex(digest.digest(token.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException exception) {
-            throw new IllegalStateException(exception);
-        }
     }
 }

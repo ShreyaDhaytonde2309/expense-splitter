@@ -1,5 +1,6 @@
 package dev.expensesplitter.auth;
 
+import dev.expensesplitter.common.Sha256;
 import dev.expensesplitter.user.User;
 import dev.expensesplitter.user.UserRepository;
 import dev.expensesplitter.user.UserResponse;
@@ -67,7 +68,7 @@ public class AuthService {
     @Transactional(noRollbackFor = ErrorResponseException.class)
     public TokenResponse refresh(RefreshRequest request) {
         Instant now = clock.instant();
-        RefreshToken token = refreshTokens.findByTokenHash(tokens.hash(request.refreshToken()))
+        RefreshToken token = refreshTokens.findByTokenHash(Sha256.hex(request.refreshToken()))
                 .orElseThrow(this::invalidToken);
         if (refreshTokens.revoke(token.getId(), now) == 0) {
             refreshTokens.revokeAllForUser(token.getUserId(), now);
@@ -81,7 +82,7 @@ public class AuthService {
 
     @Transactional
     public void logout(RefreshRequest request) {
-        refreshTokens.findByTokenHash(tokens.hash(request.refreshToken()))
+        refreshTokens.findByTokenHash(Sha256.hex(request.refreshToken()))
                 .ifPresent(token -> refreshTokens.revoke(token.getId(), clock.instant()));
     }
 

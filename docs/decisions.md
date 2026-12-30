@@ -55,3 +55,19 @@ A 403 would confirm that a group exists. Members who lack the owner role get 403
 ## Row lock per group
 
 Every change inside a group first locks the group row. Membership, expenses and settlements of one group are then serialised, which removes races such as adding an expense for a member who is being removed. Different groups do not block each other.
+
+## Money as integers in minor units
+
+Amounts are `long` values of the smallest currency unit. Floating point cannot represent decimal fractions exactly. Leftover units from a division are handed out one at a time, so shares always add up to the total.
+
+## Idempotency key on creation
+
+A client that retries after a timeout sends the same key and gets the original expense back instead of creating a duplicate. A different body with the same key is rejected.
+
+## Optimistic locking for edits
+
+The client sends the version it read. If the expense changed since, the update is rejected with 409 instead of silently overwriting.
+
+## Soft delete
+
+Deleted expenses stay in the table so money history remains auditable.
