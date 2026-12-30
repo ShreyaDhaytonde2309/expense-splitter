@@ -42,7 +42,7 @@ public class ExpenseController {
 
     @GetMapping
     PageResponse<ExpenseResponse> list(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID groupId,
-            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "0") @Min(0) @Max(10_000) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return expenses.list(CurrentUser.id(jwt), groupId, page, size);
     }

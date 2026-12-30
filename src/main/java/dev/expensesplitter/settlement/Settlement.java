@@ -44,6 +44,9 @@ public class Settlement {
     @Column(name = "request_hash", nullable = false, length = 64)
     private String requestHash;
 
+    @Column(name = "reversed_at")
+    private Instant reversedAt;
+
     protected Settlement() {
     }
 
@@ -57,6 +60,14 @@ public class Settlement {
         this.createdAt = createdAt;
         this.idempotencyKey = idempotencyKey;
         this.requestHash = requestHash;
+    }
+
+    void reverse(Instant when) {
+        this.reversedAt = when;
+    }
+
+    public boolean isReversed() {
+        return reversedAt != null;
     }
 
     public UUID getId() {

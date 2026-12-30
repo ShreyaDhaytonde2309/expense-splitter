@@ -12,7 +12,7 @@ Java 25, Spring Boot 4, Spring Security, PostgreSQL, Flyway, Gradle, Docker, Git
 cp .env.example .env
 ```
 
-Set `DB_PASSWORD` and `JWT_SECRET` (at least 32 bytes, for example from `openssl rand -base64 48`) in `.env`, then:
+Set `DB_ADMIN_PASSWORD`, `DB_PASSWORD` and `JWT_SECRET` (at least 32 bytes, for example from `openssl rand -base64 48`) in `.env`, then:
 
 ```bash
 docker compose up --build
@@ -54,6 +54,7 @@ Coverage report: `build/reports/jacoco/test/html/index.html`
 | GET | `/api/v1/groups/{groupId}/settlement-plan` | Member |
 | GET | `/api/v1/groups/{groupId}/settlements` | Member |
 | POST | `/api/v1/groups/{groupId}/settlements` | Payer or payee |
+| DELETE | `/api/v1/groups/{groupId}/settlements/{settlementId}` | Payee |
 
 ## Docs
 

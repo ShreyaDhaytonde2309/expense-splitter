@@ -12,7 +12,9 @@ public enum AuditEvent {
     EXPENSE_CREATED(false),
     EXPENSE_UPDATED(false),
     EXPENSE_DELETED(false),
-    SETTLEMENT_RECORDED(false);
+    SETTLEMENT_RECORDED(false),
+    SETTLEMENT_REVERSED(false),
+    ACCESS_DENIED(true);
 
     private final boolean suspicious;
 

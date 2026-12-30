@@ -10,5 +10,7 @@ public interface SettlementRepository extends JpaRepository<Settlement, UUID> {
 
     Optional<Settlement> findByCreatedByAndIdempotencyKey(UUID createdBy, String idempotencyKey);
 
-    Page<Settlement> findByGroupIdOrderByCreatedAtDesc(UUID groupId, Pageable pageable);
+    Page<Settlement> findByGroupIdAndReversedAtIsNullOrderByCreatedAtDesc(UUID groupId, Pageable pageable);
+
+    Optional<Settlement> findByIdAndGroupIdAndReversedAtIsNull(UUID id, UUID groupId);
 }

@@ -76,11 +76,16 @@ public class AuthService {
     @Transactional(noRollbackFor = ErrorResponseException.class)
     public TokenResponse refresh(RefreshRequest request) {
         Instant now = clock.instant();
-        RefreshToken token = refreshTokens.findByTokenHash(Sha256.hex(request.refreshToken()))
-                .orElseThrow(this::invalidToken);
-        if (refreshTokens.revoke(token.getId(), now) == 0) {
-            refreshTokens.revokeAllForUser(token.getUserId(), now);
-            audit.record(AuditEvent.REFRESH_TOKEN_REUSED, token.getUserId());
+        String hash = Sha256.hex(request.refreshToken());
+        UUID userId = refreshTokens.findUserIdByTokenHash(hash).orElseThrow(this::invalidToken);
+        users.lockById(userId).orElseThrow(this::invalidToken);
+        RefreshToken token = refreshTokens.findByTokenHash(hash).orElseThrow(this::invalidToken);
+        boolean rotated = token.isRotated();
+        if (refreshTokens.rotate(token.getId(), now) == 0) {
+            if (rotated) {
+                refreshTokens.revokeAllForUser(userId, now);
+                audit.record(AuditEvent.REFRESH_TOKEN_REUSED, userId);
+            }
             throw invalidToken();
         }
         if (!token.getExpiresAt().isAfter(now)) {

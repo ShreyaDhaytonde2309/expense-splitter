@@ -1,5 +1,6 @@
 package dev.expensesplitter.settlement;
 
+import org.springframework.web.bind.annotation.DeleteMapping;
 import dev.expensesplitter.common.CurrentUser;
 import dev.expensesplitter.common.PageResponse;
 import jakarta.validation.Valid;
@@ -43,7 +44,7 @@ public class SettlementController {
 
     @GetMapping("/settlements")
     PageResponse<SettlementResponse> list(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID groupId,
-            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "0") @Min(0) @Max(10_000) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return settlements.list(CurrentUser.id(jwt), groupId, page, size);
     }
@@ -54,5 +55,11 @@ public class SettlementController {
             @RequestHeader("Idempotency-Key") @Size(min = 8, max = 100) String idempotencyKey,
             @Valid @RequestBody SettlementRequest request) {
         return settlements.record(CurrentUser.id(jwt), groupId, idempotencyKey, request);
+    }
+
+    @DeleteMapping("/settlements/{settlementId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void reverse(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID groupId, @PathVariable UUID settlementId) {
+        settlements.reverse(CurrentUser.id(jwt), groupId, settlementId);
     }
 }

@@ -115,6 +115,11 @@ public class ExpenseService {
             throw ApiErrors.of(HttpStatus.FORBIDDEN, "Only the creator or group owner can change this expense");
         }
         Stream.concat(Stream.of(expense.getPaidBy()), expense.getShares().keySet().stream())
-                .forEach(participant -> access.requireParticipant(expense.getGroupId(), participant));
+                .forEach(participant -> {
+                    if (!access.isMember(expense.getGroupId(), participant)) {
+                        throw ApiErrors.of(HttpStatus.CONFLICT,
+                                "Add the former member back before changing this expense");
+                    }
+                });
     }
 }

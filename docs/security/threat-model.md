@@ -11,3 +11,5 @@
 | Concurrent changes corrupting balances | Row lock per group, optimistic version on edits | Lock contention in very large groups |
 | Account enumeration | Identical login errors | Registration and add member reveal registered emails |
 | Resource exhaustion | Paging limits, list size limits, request size limit | Chunked bodies are bounded only by the JSON parser |
+| Member adds someone and charges them without consent | Only group members can create expenses, the owner controls membership | Accepted: the app trusts members of a group, there is no invite or dispute step |
+| Debtor records a payment that never happened | The payee can reverse it | The payee has to notice |

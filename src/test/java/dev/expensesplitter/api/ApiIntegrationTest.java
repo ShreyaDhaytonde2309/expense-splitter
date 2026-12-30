@@ -134,9 +134,15 @@ class ApiIntegrationTest {
                 .toList();
 
         assertThat(responses).isEqualTo(List.of(201, 409));
-        assertThat(call(get(group + "/settlements"), owner, null).body().get("totalItems").asInt()).isEqualTo(1);
+        JsonNode settlements = call(get(group + "/settlements"), owner, null).body();
+        assertThat(settlements.get("totalItems").asInt()).isEqualTo(1);
+        String settlement = group + "/settlements/" + settlements.get("items").get(0).get("id").asString();
+        assertThat(call(delete(settlement), member, null).status()).isEqualTo(403);
+        assertThat(call(delete(settlement), owner, null).status()).isEqualTo(204);
+        assertThat(call(get(group + "/settlement-plan"), owner, null).body().size()).isEqualTo(1);
+        assertThat(pay(group, member, payment)).isEqualTo(201);
         assertThat(call(delete(group + "/members/" + member.id()), owner, null).status()).isEqualTo(204);
-        assertThat(call(delete(one), owner, null).status()).isEqualTo(400);
+        assertThat(call(delete(one), owner, null).status()).isEqualTo(409);
     }
 
     @Test
@@ -147,6 +153,9 @@ class ApiIntegrationTest {
         assertThat(call(post("/api/v1/groups"), owner, "{\"name\":\"x\",\"currency\":\"ZZZ\"}").status())
                 .isEqualTo(400);
         assertThat(call(get("/api/v1/groups").param("size", "101"), owner, null).status()).isEqualTo(400);
+        assertThat(call(get("/api/v1/groups").param("page", "2147483647"), owner, null).status()).isEqualTo(400);
+        assertThat(call(post(group + "/expenses").header("Idempotency-Key", UUID.randomUUID().toString()), owner,
+                expense(owner, 100, owner).replace(":100,", ":10.99,")).status()).isEqualTo(400);
         assertThat(call(post(group + "/expenses"), owner, expense(owner, 100, owner)).status()).isEqualTo(400);
     }
 

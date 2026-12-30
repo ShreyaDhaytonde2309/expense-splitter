@@ -20,11 +20,11 @@ class RateLimiterTest {
         when(clock.instant()).thenReturn(start);
         RateLimiter limiter = new RateLimiter(clock, mock(AuditLog.class));
 
-        limiter.check("key", 2);
-        limiter.check("key", 2);
-        assertThatThrownBy(() -> limiter.check("key", 2)).isInstanceOf(ErrorResponseException.class);
+        limiter.check("scope:key", 2);
+        limiter.check("scope:key", 2);
+        assertThatThrownBy(() -> limiter.check("scope:key", 2)).isInstanceOf(ErrorResponseException.class);
 
         when(clock.instant()).thenReturn(start.plusSeconds(60));
-        assertThatCode(() -> limiter.check("key", 2)).doesNotThrowAnyException();
+        assertThatCode(() -> limiter.check("scope:key", 2)).doesNotThrowAnyException();
     }
 }
