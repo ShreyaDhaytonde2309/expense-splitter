@@ -1,6 +1,13 @@
 # Expense Splitter
 
-REST API for sharing group expenses and settling balances with as few payments as possible.
+REST API for sharing group expenses and settling balances with few payments.
+
+## Highlights
+
+- Money stored as integers, with equal, exact and percentage splits that always add up
+- Idempotent creation, optimistic locking and a per-group row lock against races
+- Rotating refresh tokens with reuse detection, rate limiting and audit logging
+- Unit and PostgreSQL integration tests, coverage gate, CodeQL and dependency review
 
 ## Stack
 
@@ -23,6 +30,14 @@ Health check: http://localhost:8081/actuator/health
 Metrics: http://localhost:8081/actuator/prometheus
 
 API docs (when `API_DOCS_ENABLED=true`): http://localhost:8080/swagger-ui.html
+
+## Demo
+
+With the app running, this creates three users, a group and two expenses, then prints balances and the settlement plan. Needs `curl`, `jq` and `openssl`.
+
+```bash
+bash scripts/demo.sh
+```
 
 ## Test
 
@@ -59,6 +74,7 @@ Coverage report: `build/reports/jacoco/test/html/index.html`
 ## Docs
 
 - [Phases](docs/phases.md)
+- [Deployment](docs/deployment.md)
 - [Architecture](docs/architecture.md)
 - [Design decisions](docs/decisions.md)
 - [OWASP checklist](docs/security/owasp-checklist.md)
