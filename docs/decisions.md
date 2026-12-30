@@ -47,3 +47,11 @@ The same message is returned for an unknown email and a wrong password, and a pl
 ## In-memory rate limiting
 
 Enough for one instance. Several instances would need a shared store such as Redis. The per-account limit lets someone delay another user's login for a minute, which is accepted in exchange for slowing password guessing.
+
+## Non-members get 404, not 403
+
+A 403 would confirm that a group exists. Members who lack the owner role get 403 because they already know the group.
+
+## Row lock per group
+
+Every change inside a group first locks the group row. Membership, expenses and settlements of one group are then serialised, which removes races such as adding an expense for a member who is being removed. Different groups do not block each other.

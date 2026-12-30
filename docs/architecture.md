@@ -14,8 +14,7 @@ client -> security filter chain -> controller -> service -> repository -> Postgr
 | `common` | Shared error handling |
 | `auth` | Registration, login, tokens, rate limiting |
 | `user` | User accounts and profile |
-
-The `group`, `expense` and `settlement` packages are added in their phases.
+| `group` | Groups, membership, access checks |
 
 ## Rules
 

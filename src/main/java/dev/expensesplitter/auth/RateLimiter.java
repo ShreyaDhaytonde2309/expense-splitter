@@ -24,7 +24,7 @@ public class RateLimiter {
         this.clock = clock;
     }
 
-    void check(String key, int limit) {
+    public void check(String key, int limit) {
         Instant now = clock.instant();
         if (windows.size() >= MAX_KEYS) {
             windows.values().removeIf(window -> window.expired(now));
