@@ -5,7 +5,7 @@ plugins {
 }
 
 group = 'dev.expensesplitter'
-version = '0.1.0'
+version = '1.0.0'
 
 java {
     toolchain {
@@ -60,4 +60,8 @@ tasks.named('jacocoTestCoverageVerification') {
 
 tasks.named('check') {
     dependsOn 'jacocoTestCoverageVerification'
+}
+
+tasks.named('bootJar') {
+    archiveFileName = 'app.jar'
 }
