@@ -1,5 +1,7 @@
 package dev.expensesplitter.settlement;
 
+import dev.expensesplitter.common.AuditLog;
+import dev.expensesplitter.common.AuditEvent;
 import dev.expensesplitter.common.ApiErrors;
 import dev.expensesplitter.common.PageResponse;
 import dev.expensesplitter.common.Sha256;
@@ -20,13 +22,15 @@ public class SettlementService {
     private final BalanceService balances;
     private final GroupAccess access;
     private final Clock clock;
+    private final AuditLog audit;
 
     public SettlementService(SettlementRepository settlements, BalanceService balances, GroupAccess access,
-            Clock clock) {
+            Clock clock, AuditLog audit) {
         this.settlements = settlements;
         this.balances = balances;
         this.access = access;
         this.clock = clock;
+        this.audit = audit;
     }
 
     @Transactional
@@ -64,8 +68,10 @@ public class SettlementService {
         }
         validate(userId, groupId, request);
         Transfer transfer = new Transfer(request.fromUserId(), request.toUserId(), request.amountMinor());
-        return SettlementResponse.from(settlements.saveAndFlush(
-                new Settlement(groupId, transfer, userId, clock.instant(), idempotencyKey, hash)));
+        Settlement saved = settlements.saveAndFlush(
+                new Settlement(groupId, transfer, userId, clock.instant(), idempotencyKey, hash));
+        audit.record(AuditEvent.SETTLEMENT_RECORDED, saved.getId());
+        return SettlementResponse.from(saved);
     }
 
     private void validate(UUID userId, UUID groupId, SettlementRequest request) {

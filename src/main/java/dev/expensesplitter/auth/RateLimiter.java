@@ -1,5 +1,8 @@
 package dev.expensesplitter.auth;
 
+import dev.expensesplitter.common.Sha256;
+import dev.expensesplitter.common.AuditLog;
+import dev.expensesplitter.common.AuditEvent;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -19,9 +22,11 @@ public class RateLimiter {
 
     private final Map<String, Window> windows = new ConcurrentHashMap<>();
     private final Clock clock;
+    private final AuditLog audit;
 
-    public RateLimiter(Clock clock) {
+    public RateLimiter(Clock clock, AuditLog audit) {
         this.clock = clock;
+        this.audit = audit;
     }
 
     public void check(String key, int limit) {
@@ -37,6 +42,7 @@ public class RateLimiter {
                         ? new Window(now.plus(WINDOW), 1)
                         : new Window(window.resetsAt(), window.count() + 1));
         if (current.count() > limit) {
+            audit.record(AuditEvent.RATE_LIMITED, Sha256.hex(key).substring(0, 12));
             throw tooManyRequests();
         }
     }

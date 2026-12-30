@@ -24,11 +24,17 @@ app:
     access-ttl: 15m
     refresh-ttl: 7d
 
+logging:
+  pattern:
+    correlation: "[%X{requestId:-}] "
+
 management:
+  server:
+    port: ${MANAGEMENT_PORT:8081}
   endpoints:
     web:
       exposure:
-        include: health
+        include: health,prometheus
   endpoint:
     health:
       show-details: never

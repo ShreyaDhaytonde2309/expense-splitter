@@ -18,7 +18,9 @@ Set `DB_PASSWORD` and `JWT_SECRET` (at least 32 bytes, for example from `openssl
 docker compose up --build
 ```
 
-Health check: http://localhost:8080/actuator/health
+Health check: http://localhost:8081/actuator/health
+
+Metrics: http://localhost:8081/actuator/prometheus
 
 API docs (when `API_DOCS_ENABLED=true`): http://localhost:8080/swagger-ui.html
 
@@ -60,3 +62,4 @@ Coverage report: `build/reports/jacoco/test/html/index.html`
 - [Design decisions](docs/decisions.md)
 - [OWASP checklist](docs/security/owasp-checklist.md)
 - [Security review prompt](docs/security/owasp-review-prompt.md)
+- [Threat model](docs/security/threat-model.md)

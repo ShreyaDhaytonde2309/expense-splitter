@@ -1,5 +1,7 @@
 package dev.expensesplitter.expense;
 
+import dev.expensesplitter.common.AuditLog;
+import dev.expensesplitter.common.AuditEvent;
 import dev.expensesplitter.common.ApiErrors;
 import dev.expensesplitter.common.PageResponse;
 import dev.expensesplitter.common.Sha256;
@@ -21,11 +23,13 @@ public class ExpenseService {
     private final ExpenseRepository expenses;
     private final GroupAccess access;
     private final Clock clock;
+    private final AuditLog audit;
 
-    public ExpenseService(ExpenseRepository expenses, GroupAccess access, Clock clock) {
+    public ExpenseService(ExpenseRepository expenses, GroupAccess access, Clock clock, AuditLog audit) {
         this.expenses = expenses;
         this.access = access;
         this.clock = clock;
+        this.audit = audit;
     }
 
     @Transactional
@@ -41,7 +45,9 @@ public class ExpenseService {
         }
         Expense expense = new Expense(groupId, userId, clock.instant(), idempotencyKey, hash);
         apply(expense, request);
-        return ExpenseResponse.from(expenses.saveAndFlush(expense));
+        expenses.saveAndFlush(expense);
+        audit.record(AuditEvent.EXPENSE_CREATED, expense.getId());
+        return ExpenseResponse.from(expense);
     }
 
     @Transactional(readOnly = true)
@@ -68,6 +74,7 @@ public class ExpenseService {
         }
         apply(expense, request.expense());
         expenses.flush();
+        audit.record(AuditEvent.EXPENSE_UPDATED, expenseId);
         return ExpenseResponse.from(expense);
     }
 
@@ -77,6 +84,7 @@ public class ExpenseService {
         Expense expense = find(groupId, expenseId);
         requireEditable(userId, expense);
         expense.delete(clock.instant());
+        audit.record(AuditEvent.EXPENSE_DELETED, expenseId);
     }
 
     private void apply(Expense expense, CreateExpenseRequest request) {
