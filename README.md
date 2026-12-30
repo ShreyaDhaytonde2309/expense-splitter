@@ -38,6 +38,10 @@ API docs (when `API_DOCS_ENABLED=true`): http://localhost:8080/swagger-ui.html
 | POST, GET | `/api/v1/groups/{groupId}/expenses` | Member |
 | GET | `/api/v1/groups/{groupId}/expenses/{expenseId}` | Member |
 | PUT, DELETE | `/api/v1/groups/{groupId}/expenses/{expenseId}` | Creator or owner |
+| GET | `/api/v1/groups/{groupId}/balances` | Member |
+| GET | `/api/v1/groups/{groupId}/settlement-plan` | Member |
+| GET | `/api/v1/groups/{groupId}/settlements` | Member |
+| POST | `/api/v1/groups/{groupId}/settlements` | Payer or payee |
 
 ## Docs
 

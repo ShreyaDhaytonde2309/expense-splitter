@@ -26,14 +26,16 @@ public class GroupService {
     private final GroupAccess access;
     private final UserRepository users;
     private final Clock clock;
+    private final MemberBalances balances;
 
     public GroupService(GroupRepository groups, GroupMemberRepository members, GroupAccess access,
-            UserRepository users, Clock clock) {
+            UserRepository users, Clock clock, MemberBalances balances) {
         this.groups = groups;
         this.members = members;
         this.access = access;
         this.users = users;
         this.clock = clock;
+        this.balances = balances;
     }
 
     @Transactional
@@ -80,6 +82,9 @@ public class GroupService {
                 .orElseThrow(() -> ApiErrors.of(HttpStatus.NOT_FOUND, "Member not found"));
         if (member.getRole() == GroupRole.OWNER) {
             throw ApiErrors.of(HttpStatus.CONFLICT, "The owner cannot leave the group");
+        }
+        if (balances.balanceOf(groupId, memberId) != 0) {
+            throw ApiErrors.of(HttpStatus.CONFLICT, "Settle the balance before removing this member");
         }
         members.delete(member);
     }

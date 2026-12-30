@@ -71,3 +71,11 @@ The client sends the version it read. If the expense changed since, the update i
 ## Soft delete
 
 Deleted expenses stay in the table so money history remains auditable.
+
+## Balances are calculated, not stored
+
+A balance is amount paid minus own share, plus payments sent, minus payments received. Deriving it from the records means it can never drift. A stored balance table would be the next step if groups became very large.
+
+## Greedy debt simplification
+
+The largest debtor repeatedly pays the largest creditor, using two priority queues. It runs in O(n log n) and needs at most n - 1 payments. Finding the true minimum number of payments is NP-hard, so this is a deliberate approximation.

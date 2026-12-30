@@ -16,6 +16,7 @@ client -> security filter chain -> controller -> service -> repository -> Postgr
 | `user` | User accounts and profile |
 | `group` | Groups, membership, access checks |
 | `expense` | Expenses and split calculation |
+| `settlement` | Balances, debt simplification, recorded payments |
 
 ## Rules
 
