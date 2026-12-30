@@ -6,7 +6,7 @@ Each phase has its own branch and pull request, squash merged into `main`.
 |---|---|---|---|
 | 1. Foundation | `feature/phase-1-foundation` | Project setup, database, security baseline, error handling, Docker, CI | Done |
 | 2. Authentication | `feature/phase-2-auth` | Register, login, BCrypt hashing, JWT, refresh tokens, login rate limiting | Done |
-| 3. Groups | `feature/phase-3-groups` | Groups, members, roles, per-group authorization | Planned |
+| 3. Groups | `feature/phase-3-groups` | Groups, members, roles, per-group authorization | Done |
 | 4. Expenses | `feature/phase-4-expenses` | Equal, exact and percentage splits, transactions, idempotency, optimistic locking | Planned |
 | 5. Settlements | `feature/phase-5-settlements` | Balances, debt simplification algorithm, settlement records, pagination | Planned |
 | 6. Testing | `feature/phase-6-testing` | Unit tests, integration tests with Testcontainers, coverage | Planned |

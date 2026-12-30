@@ -2,7 +2,7 @@
 
 | Category | Done | Still to do |
 |---|---|---|
-| A01 Broken Access Control | Deny by default | Per-group ownership checks (phase 3) |
+| A01 Broken Access Control | Deny by default, membership and owner checks on every group request | Checks for every new resource |
 | A02 Security Misconfiguration | Only health exposed, API docs off by default, stack traces hidden, ports bound to localhost | Production profile (phase 8) |
 | A03 Software Supply Chain Failures | Pinned CI actions, Dependabot, dependency review on pull requests | Dependency locking (phase 7) |
 | A04 Cryptographic Failures | No secrets in the repository, BCrypt password hashing, signed tokens, refresh tokens stored as hashes | TLS (phase 8) |

@@ -31,6 +31,10 @@ API docs (when `API_DOCS_ENABLED=true`): http://localhost:8080/swagger-ui.html
 | POST | `/api/v1/auth/refresh` | Refresh token |
 | POST | `/api/v1/auth/logout` | Refresh token |
 | GET | `/api/v1/users/me` | Access token |
+| POST, GET | `/api/v1/groups` | Access token |
+| GET | `/api/v1/groups/{groupId}` | Member |
+| POST | `/api/v1/groups/{groupId}/members` | Owner |
+| DELETE | `/api/v1/groups/{groupId}/members/{userId}` | Owner or self |
 
 ## Docs
 
