@@ -27,3 +27,23 @@ Swagger UI describes the whole attack surface, so it is enabled only where `API_
 ## No Gradle wrapper
 
 The Gradle version is pinned in the Dockerfile and the CI workflow. The generated wrapper scripts are left out to keep vendored code out of the repository.
+
+## Short-lived JWT plus rotating refresh token
+
+Access tokens are stateless and expire after 15 minutes. Refresh tokens are random values stored only as SHA-256 hashes and can be used once. Reusing one revokes every refresh token of that user, because it suggests theft. An access token already issued stays valid until it expires.
+
+## HS256 signing
+
+One service both signs and verifies, so a shared secret is enough. RS256 would be needed if other services had to verify tokens.
+
+## BCrypt with cost 12
+
+Deliberately slow to resist offline guessing. BCrypt reads only 72 bytes, so longer passwords are rejected instead of silently truncated.
+
+## Login does not reveal whether an account exists
+
+The same message is returned for an unknown email and a wrong password, and a placeholder hash is checked so response times are similar. Registration does report a taken email; hiding that needs email verification.
+
+## In-memory rate limiting
+
+Enough for one instance. Several instances would need a shared store such as Redis. The per-account limit lets someone delay another user's login for a minute, which is accepted in exchange for slowing password guessing.
