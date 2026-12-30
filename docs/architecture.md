@@ -15,6 +15,7 @@ client -> security filter chain -> controller -> service -> repository -> Postgr
 | `auth` | Registration, login, tokens, rate limiting |
 | `user` | User accounts and profile |
 | `group` | Groups, membership, access checks |
+| `expense` | Expenses and split calculation |
 
 ## Rules
 

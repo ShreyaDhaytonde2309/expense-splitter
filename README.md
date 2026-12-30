@@ -35,6 +35,9 @@ API docs (when `API_DOCS_ENABLED=true`): http://localhost:8080/swagger-ui.html
 | GET | `/api/v1/groups/{groupId}` | Member |
 | POST | `/api/v1/groups/{groupId}/members` | Owner |
 | DELETE | `/api/v1/groups/{groupId}/members/{userId}` | Owner or self |
+| POST, GET | `/api/v1/groups/{groupId}/expenses` | Member |
+| GET | `/api/v1/groups/{groupId}/expenses/{expenseId}` | Member |
+| PUT, DELETE | `/api/v1/groups/{groupId}/expenses/{expenseId}` | Creator or owner |
 
 ## Docs
 

@@ -35,6 +35,12 @@ public class GroupAccess {
         return group;
     }
 
+    public void requireParticipant(UUID groupId, UUID userId) {
+        if (!members.existsByGroupIdAndUserId(groupId, userId)) {
+            throw ApiErrors.of(HttpStatus.BAD_REQUEST, "Every payer and participant must be a group member");
+        }
+    }
+
     private RuntimeException notFound() {
         return ApiErrors.of(HttpStatus.NOT_FOUND, "Group not found");
     }
