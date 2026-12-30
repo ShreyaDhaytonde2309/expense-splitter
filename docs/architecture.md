@@ -12,8 +12,10 @@ client -> security filter chain -> controller -> service -> repository -> Postgr
 |---|---|
 | `config` | Security and API documentation setup |
 | `common` | Shared error handling |
+| `auth` | Registration, login, tokens, rate limiting |
+| `user` | User accounts and profile |
 
-Feature packages (`auth`, `group`, `expense`, `settlement`) are added in their phases.
+The `group`, `expense` and `settlement` packages are added in their phases.
 
 ## Rules
 

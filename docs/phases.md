@@ -4,8 +4,8 @@ Each phase has its own branch and pull request, squash merged into `main`.
 
 | Phase | Branch | Scope | Status |
 |---|---|---|---|
-| 1. Foundation | `feature/phase-1-foundation` | Project setup, database, security baseline, error handling, Docker, CI | In review |
-| 2. Authentication | `feature/phase-2-auth` | Register, login, BCrypt hashing, JWT, refresh tokens, login rate limiting | Planned |
+| 1. Foundation | `feature/phase-1-foundation` | Project setup, database, security baseline, error handling, Docker, CI | Done |
+| 2. Authentication | `feature/phase-2-auth` | Register, login, BCrypt hashing, JWT, refresh tokens, login rate limiting | In review |
 | 3. Groups | `feature/phase-3-groups` | Groups, members, roles, per-group authorization | Planned |
 | 4. Expenses | `feature/phase-4-expenses` | Equal, exact and percentage splits, transactions, idempotency, optimistic locking | Planned |
 | 5. Settlements | `feature/phase-5-settlements` | Balances, debt simplification algorithm, settlement records, pagination | Planned |

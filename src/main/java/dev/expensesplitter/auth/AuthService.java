@@ -1,0 +1,103 @@
+package dev.expensesplitter.auth;
+
+import dev.expensesplitter.user.User;
+import dev.expensesplitter.user.UserRepository;
+import dev.expensesplitter.user.UserResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Locale;
+import java.util.UUID;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.ErrorResponseException;
+
+@Service
+public class AuthService {
+
+    private static final int BCRYPT_MAX_BYTES = 72;
+
+    private final UserRepository users;
+    private final RefreshTokenRepository refreshTokens;
+    private final TokenService tokens;
+    private final PasswordEncoder passwords;
+    private final Clock clock;
+    private final String placeholderHash;
+
+    public AuthService(UserRepository users, RefreshTokenRepository refreshTokens, TokenService tokens,
+            PasswordEncoder passwords, Clock clock) {
+        this.users = users;
+        this.refreshTokens = refreshTokens;
+        this.tokens = tokens;
+        this.passwords = passwords;
+        this.clock = clock;
+        this.placeholderHash = passwords.encode(UUID.randomUUID().toString());
+    }
+
+    UserResponse register(RegisterRequest request) {
+        if (tooLong(request.password())) {
+            throw failure(HttpStatus.BAD_REQUEST, "Password is too long");
+        }
+        String email = normalize(request.email());
+        if (users.existsByEmail(email)) {
+            throw failure(HttpStatus.CONFLICT, "Email is already registered");
+        }
+        User user = new User(email, request.displayName().strip(), passwords.encode(request.password()), clock.instant());
+        try {
+            return UserResponse.from(users.saveAndFlush(user));
+        } catch (DataIntegrityViolationException exception) {
+            throw failure(HttpStatus.CONFLICT, "Email is already registered");
+        }
+    }
+
+    TokenResponse login(LoginRequest request) {
+        User user = users.findByEmail(normalize(request.email())).orElse(null);
+        String storedHash = user == null ? placeholderHash : user.getPasswordHash();
+        boolean matches = !tooLong(request.password()) && passwords.matches(request.password(), storedHash);
+        if (user == null || !matches) {
+            throw failure(HttpStatus.UNAUTHORIZED, "Invalid email or password");
+        }
+        return tokens.issue(user.getId());
+    }
+
+    @Transactional(noRollbackFor = ErrorResponseException.class)
+    public TokenResponse refresh(RefreshRequest request) {
+        Instant now = clock.instant();
+        RefreshToken token = refreshTokens.findByTokenHash(tokens.hash(request.refreshToken()))
+                .orElseThrow(this::invalidToken);
+        if (refreshTokens.revoke(token.getId(), now) == 0) {
+            refreshTokens.revokeAllForUser(token.getUserId(), now);
+            throw invalidToken();
+        }
+        if (!token.getExpiresAt().isAfter(now)) {
+            throw invalidToken();
+        }
+        return tokens.issue(token.getUserId());
+    }
+
+    @Transactional
+    public void logout(RefreshRequest request) {
+        refreshTokens.findByTokenHash(tokens.hash(request.refreshToken()))
+                .ifPresent(token -> refreshTokens.revoke(token.getId(), clock.instant()));
+    }
+
+    static String normalize(String email) {
+        return email.strip().toLowerCase(Locale.ROOT);
+    }
+
+    private boolean tooLong(String password) {
+        return password.getBytes(StandardCharsets.UTF_8).length > BCRYPT_MAX_BYTES;
+    }
+
+    private ErrorResponseException invalidToken() {
+        return failure(HttpStatus.UNAUTHORIZED, "Invalid refresh token");
+    }
+
+    private ErrorResponseException failure(HttpStatus status, String detail) {
+        return new ErrorResponseException(status, ProblemDetail.forStatusAndDetail(status, detail), null);
+    }
+}

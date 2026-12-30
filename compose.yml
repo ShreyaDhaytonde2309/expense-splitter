@@ -21,6 +21,7 @@ services:
       DB_URL: jdbc:postgresql://db:5432/expense_splitter
       DB_USERNAME: expense_app
       DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
     ports:
       - "127.0.0.1:8080:8080"

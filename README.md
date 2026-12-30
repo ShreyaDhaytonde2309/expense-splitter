@@ -12,7 +12,7 @@ Java 25, Spring Boot 4, Spring Security, PostgreSQL, Flyway, Gradle, Docker, Git
 cp .env.example .env
 ```
 
-Set `DB_PASSWORD` in `.env`, then:
+Set `DB_PASSWORD` and `JWT_SECRET` (at least 32 bytes, for example from `openssl rand -base64 48`) in `.env`, then:
 
 ```bash
 docker compose up --build
@@ -21,6 +21,16 @@ docker compose up --build
 Health check: http://localhost:8080/actuator/health
 
 API docs (when `API_DOCS_ENABLED=true`): http://localhost:8080/swagger-ui.html
+
+## API
+
+| Method | Path | Auth |
+|---|---|---|
+| POST | `/api/v1/auth/register` | No |
+| POST | `/api/v1/auth/login` | No |
+| POST | `/api/v1/auth/refresh` | Refresh token |
+| POST | `/api/v1/auth/logout` | Refresh token |
+| GET | `/api/v1/users/me` | Access token |
 
 ## Docs
 
