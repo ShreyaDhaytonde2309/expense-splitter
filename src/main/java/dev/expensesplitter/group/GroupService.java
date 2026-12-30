@@ -1,5 +1,7 @@
 package dev.expensesplitter.group;
 
+import dev.expensesplitter.common.AuditLog;
+import dev.expensesplitter.common.AuditEvent;
 import dev.expensesplitter.common.ApiErrors;
 import dev.expensesplitter.common.PageResponse;
 import dev.expensesplitter.user.User;
@@ -27,15 +29,17 @@ public class GroupService {
     private final UserRepository users;
     private final Clock clock;
     private final MemberBalances balances;
+    private final AuditLog audit;
 
     public GroupService(GroupRepository groups, GroupMemberRepository members, GroupAccess access,
-            UserRepository users, Clock clock, MemberBalances balances) {
+            UserRepository users, Clock clock, MemberBalances balances, AuditLog audit) {
         this.groups = groups;
         this.members = members;
         this.access = access;
         this.users = users;
         this.clock = clock;
         this.balances = balances;
+        this.audit = audit;
     }
 
     @Transactional
@@ -69,6 +73,7 @@ public class GroupService {
             throw ApiErrors.of(HttpStatus.CONFLICT, "Group is full");
         }
         members.save(new GroupMember(groupId, user.getId(), GroupRole.MEMBER, clock.instant()));
+        audit.record(AuditEvent.MEMBER_ADDED, groupId + ":" + user.getId());
         return describe(group);
     }
 
@@ -87,6 +92,7 @@ public class GroupService {
             throw ApiErrors.of(HttpStatus.CONFLICT, "Settle the balance before removing this member");
         }
         members.delete(member);
+        audit.record(AuditEvent.MEMBER_REMOVED, groupId + ":" + memberId);
     }
 
     private void requireOwner(UUID groupId, UUID userId) {

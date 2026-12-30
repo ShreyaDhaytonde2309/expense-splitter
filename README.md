@@ -12,13 +12,15 @@ Java 25, Spring Boot 4, Spring Security, PostgreSQL, Flyway, Gradle, Docker, Git
 cp .env.example .env
 ```
 
-Set `DB_PASSWORD` and `JWT_SECRET` (at least 32 bytes, for example from `openssl rand -base64 48`) in `.env`, then:
+Set `DB_ADMIN_PASSWORD`, `DB_PASSWORD` and `JWT_SECRET` (at least 32 bytes, for example from `openssl rand -base64 48`) in `.env`, then:
 
 ```bash
 docker compose up --build
 ```
 
-Health check: http://localhost:8080/actuator/health
+Health check: http://localhost:8081/actuator/health
+
+Metrics: http://localhost:8081/actuator/prometheus
 
 API docs (when `API_DOCS_ENABLED=true`): http://localhost:8080/swagger-ui.html
 
@@ -52,6 +54,7 @@ Coverage report: `build/reports/jacoco/test/html/index.html`
 | GET | `/api/v1/groups/{groupId}/settlement-plan` | Member |
 | GET | `/api/v1/groups/{groupId}/settlements` | Member |
 | POST | `/api/v1/groups/{groupId}/settlements` | Payer or payee |
+| DELETE | `/api/v1/groups/{groupId}/settlements/{settlementId}` | Payee |
 
 ## Docs
 
@@ -60,3 +63,4 @@ Coverage report: `build/reports/jacoco/test/html/index.html`
 - [Design decisions](docs/decisions.md)
 - [OWASP checklist](docs/security/owasp-checklist.md)
 - [Security review prompt](docs/security/owasp-review-prompt.md)
+- [Threat model](docs/security/threat-model.md)

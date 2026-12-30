@@ -1,5 +1,7 @@
 package dev.expensesplitter.auth;
 
+import dev.expensesplitter.common.AuditLog;
+import dev.expensesplitter.common.AuditEvent;
 import dev.expensesplitter.common.Sha256;
 import dev.expensesplitter.user.User;
 import dev.expensesplitter.user.UserRepository;
@@ -28,15 +30,17 @@ public class AuthService {
     private final PasswordEncoder passwords;
     private final Clock clock;
     private final String placeholderHash;
+    private final AuditLog audit;
 
     public AuthService(UserRepository users, RefreshTokenRepository refreshTokens, TokenService tokens,
-            PasswordEncoder passwords, Clock clock) {
+            PasswordEncoder passwords, Clock clock, AuditLog audit) {
         this.users = users;
         this.refreshTokens = refreshTokens;
         this.tokens = tokens;
         this.passwords = passwords;
         this.clock = clock;
         this.placeholderHash = passwords.encode(UUID.randomUUID().toString());
+        this.audit = audit;
     }
 
     UserResponse register(RegisterRequest request) {
@@ -49,7 +53,9 @@ public class AuthService {
         }
         User user = new User(email, request.displayName().strip(), passwords.encode(request.password()), clock.instant());
         try {
-            return UserResponse.from(users.saveAndFlush(user));
+            UserResponse created = UserResponse.from(users.saveAndFlush(user));
+            audit.record(AuditEvent.USER_REGISTERED, created.id());
+            return created;
         } catch (DataIntegrityViolationException exception) {
             throw failure(HttpStatus.CONFLICT, "Email is already registered");
         }
@@ -60,18 +66,26 @@ public class AuthService {
         String storedHash = user == null ? placeholderHash : user.getPasswordHash();
         boolean matches = !tooLong(request.password()) && passwords.matches(request.password(), storedHash);
         if (user == null || !matches) {
+            audit.record(AuditEvent.LOGIN_FAILED, Sha256.hex(normalize(request.email())).substring(0, 12));
             throw failure(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         }
+        audit.record(AuditEvent.LOGIN_SUCCEEDED, user.getId());
         return tokens.issue(user.getId());
     }
 
     @Transactional(noRollbackFor = ErrorResponseException.class)
     public TokenResponse refresh(RefreshRequest request) {
         Instant now = clock.instant();
-        RefreshToken token = refreshTokens.findByTokenHash(Sha256.hex(request.refreshToken()))
-                .orElseThrow(this::invalidToken);
-        if (refreshTokens.revoke(token.getId(), now) == 0) {
-            refreshTokens.revokeAllForUser(token.getUserId(), now);
+        String hash = Sha256.hex(request.refreshToken());
+        UUID userId = refreshTokens.findUserIdByTokenHash(hash).orElseThrow(this::invalidToken);
+        users.lockById(userId).orElseThrow(this::invalidToken);
+        RefreshToken token = refreshTokens.findByTokenHash(hash).orElseThrow(this::invalidToken);
+        boolean rotated = token.isRotated();
+        if (refreshTokens.rotate(token.getId(), now) == 0) {
+            if (rotated) {
+                refreshTokens.revokeAllForUser(userId, now);
+                audit.record(AuditEvent.REFRESH_TOKEN_REUSED, userId);
+            }
             throw invalidToken();
         }
         if (!token.getExpiresAt().isAfter(now)) {
@@ -83,7 +97,10 @@ public class AuthService {
     @Transactional
     public void logout(RefreshRequest request) {
         refreshTokens.findByTokenHash(Sha256.hex(request.refreshToken()))
-                .ifPresent(token -> refreshTokens.revoke(token.getId(), clock.instant()));
+                .ifPresent(token -> {
+                    refreshTokens.revoke(token.getId(), clock.instant());
+                    audit.record(AuditEvent.LOGGED_OUT, token.getUserId());
+                });
     }
 
     static String normalize(String email) {

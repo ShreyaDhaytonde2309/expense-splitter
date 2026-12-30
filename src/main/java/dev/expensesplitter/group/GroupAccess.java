@@ -1,5 +1,7 @@
 package dev.expensesplitter.group;
 
+import dev.expensesplitter.common.AuditLog;
+import dev.expensesplitter.common.AuditEvent;
 import dev.expensesplitter.common.ApiErrors;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -13,13 +15,19 @@ public class GroupAccess {
     private final GroupRepository groups;
     private final GroupMemberRepository members;
 
-    public GroupAccess(GroupRepository groups, GroupMemberRepository members) {
+    private final AuditLog audit;
+
+    public GroupAccess(GroupRepository groups, GroupMemberRepository members, AuditLog audit) {
         this.groups = groups;
         this.members = members;
+        this.audit = audit;
     }
 
     public GroupMember requireMember(UUID groupId, UUID userId) {
-        return members.findByGroupIdAndUserId(groupId, userId).orElseThrow(this::notFound);
+        return members.findByGroupIdAndUserId(groupId, userId).orElseThrow(() -> {
+            audit.record(AuditEvent.ACCESS_DENIED, userId + ":" + groupId);
+            return notFound();
+        });
     }
 
     public ExpenseGroup requireGroup(UUID groupId, UUID userId) {
@@ -33,6 +41,10 @@ public class GroupAccess {
         ExpenseGroup group = groups.lockById(groupId).orElseThrow(this::notFound);
         requireMember(groupId, userId);
         return group;
+    }
+
+    public boolean isMember(UUID groupId, UUID userId) {
+        return members.existsByGroupIdAndUserId(groupId, userId);
     }
 
     public void requireParticipant(UUID groupId, UUID userId) {

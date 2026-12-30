@@ -1,16 +1,18 @@
 services:
   db:
-    image: postgres:17-alpine
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
     environment:
       POSTGRES_DB: expense_splitter
-      POSTGRES_USER: expense_app
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?set DB_ADMIN_PASSWORD in .env}
+      APP_DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
     ports:
       - "127.0.0.1:${DB_PORT:-5433}:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U expense_app -d expense_splitter"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U expense_app -d expense_splitter"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -25,6 +27,7 @@ services:
       API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
     ports:
       - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8081:8081"
     depends_on:
       db:
         condition: service_healthy

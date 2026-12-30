@@ -32,6 +32,9 @@ public class RefreshToken {
     @Column(name = "revoked_at")
     private Instant revokedAt;
 
+    @Column(nullable = false)
+    private boolean rotated;
+
     protected RefreshToken() {
     }
 
@@ -47,6 +50,10 @@ public class RefreshToken {
 
     public UUID getUserId() {
         return userId;
+    }
+
+    public boolean isRotated() {
+        return rotated;
     }
 
     public Instant getExpiresAt() {
