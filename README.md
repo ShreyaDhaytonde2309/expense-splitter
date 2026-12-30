@@ -22,6 +22,16 @@ Health check: http://localhost:8080/actuator/health
 
 API docs (when `API_DOCS_ENABLED=true`): http://localhost:8080/swagger-ui.html
 
+## Test
+
+Docker must be running. Requires Gradle 9.5 and JDK 25.
+
+```bash
+gradle check
+```
+
+Coverage report: `build/reports/jacoco/test/html/index.html`
+
 ## API
 
 | Method | Path | Auth |

@@ -9,6 +9,6 @@ Each phase has its own branch and pull request, squash merged into `main`.
 | 3. Groups | `feature/phase-3-groups` | Groups, members, roles, per-group authorization | Done |
 | 4. Expenses | `feature/phase-4-expenses` | Equal, exact and percentage splits, transactions, idempotency, optimistic locking | Done |
 | 5. Settlements | `feature/phase-5-settlements` | Balances, debt simplification algorithm, settlement records, pagination | Done |
-| 6. Testing | `feature/phase-6-testing` | Unit tests, integration tests with Testcontainers, coverage | Planned |
+| 6. Testing | `feature/phase-6-testing` | Unit tests, integration tests with Testcontainers, coverage | Done |
 | 7. Hardening | `feature/phase-7-hardening` | Audit logging, metrics, full OWASP review | Planned |
 | 8. Release | `feature/phase-8-release` | Deployment, demo data, final documentation | Planned |
